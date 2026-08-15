@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro Timer</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1e1e2e;
+    color: #cdd6f4;
+  }
+  .card {
+    text-align: center;
+    padding: 40px 60px;
+    background: #181825;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  h1 {
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #f38ba8;
+    margin-bottom: 10px;
+  }
+  #time {
+    font-size: 5rem;
+    font-variant-numeric: tabular-nums;
+    margin: 10px 0 30px;
+  }
+  .buttons button {
+    padding: 10px 20px;
+    margin: 0 6px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #313244;
+    color: #cdd6f4;
+  }
+  .buttons button:hover { background: #45475a; }
+  #startBtn { background: #a6e3a1; color: #1e1e2e; }
+  .modes button.active { background: #89b4fa; color: #1e1e2e; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="modeLabel">Focus</h1>
+    <div id="time">25:00</div>
+    <div class="modes" style="margin-bottom: 20px;">
+      <button data-mins="25" class="active">Focus 25</button>
+      <button data-mins="5">Short Break 5</button>
+      <button data-mins="15">Long Break 15</button>
+    </div>
+    <div class="buttons">
+      <button id="startBtn">Start</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+  </div>
+
+<script>
+  let totalSeconds = 25 * 60;
+  let remaining = totalSeconds;
+  let timerId = null;
+  let running = false;
+
+  const timeEl = document.getElementById("time");
+  const startBtn = document.getElementById("startBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const modeLabel = document.getElementById("modeLabel");
+  const modeButtons = document.querySelectorAll(".modes button");
+
+  function render() {
+    const m = Math.floor(remaining / 60).toString().padStart(2, "0");
+    const s = (remaining % 60).toString().padStart(2, "0");
+    timeEl.textContent = `${m}:${s}`;
+    document.title = `${m}:${s} - Pomodoro`;
+  }
+
+  function tick() {
+    if (remaining <= 0) {
+      clearInterval(timerId);
+      running = false;
+      startBtn.textContent = "Start";
+      timeEl.textContent = "Done!";
+      return;
+    }
+    remaining--;
+    render();
+  }
+
+  startBtn.addEventListener("click", () => {
+    running = !running;
+    if (running) {
+      startBtn.textContent = "Pause";
+      timerId = setInterval(tick, 1000);
+    } else {
+      startBtn.textContent = "Start";
+      clearInterval(timerId);
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    clearInterval(timerId);
+    running = false;
+    startBtn.textContent = "Start";
+    remaining = totalSeconds;
+    render();
+  });
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      modeButtons.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      totalSeconds = parseInt(btn.dataset.mins, 10) * 60;
+      remaining = totalSeconds;
+      clearInterval(timerId);
+      running = false;
+      startBtn.textContent = "Start";
+      modeLabel.textContent = btn.textContent.replace(/\s\d+$/, "");
+      render();
+    });
+  });
+
+  render();
+</script>
+</body>
+</html>
