@@ -67,6 +67,7 @@
 <script>
   let totalSeconds = 25 * 60;
   let remaining = totalSeconds;
+  let endTime = 0;
   let timerId = null;
   let running = false;
 
@@ -83,26 +84,36 @@
     document.title = `${m}:${s} - Pomodoro`;
   }
 
+  // Browsers slow down timers in background tabs, so measure against the clock
+  // instead of counting ticks.
+  function updateRemaining() {
+    remaining = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+  }
+
   function tick() {
+    updateRemaining();
+    render();
     if (remaining <= 0) {
       clearInterval(timerId);
       running = false;
       startBtn.textContent = "Start";
       timeEl.textContent = "Done!";
-      return;
     }
-    remaining--;
-    render();
   }
 
   startBtn.addEventListener("click", () => {
     running = !running;
     if (running) {
       startBtn.textContent = "Pause";
-      timerId = setInterval(tick, 1000);
+      if (remaining <= 0) remaining = totalSeconds;
+      endTime = Date.now() + remaining * 1000;
+      render();
+      timerId = setInterval(tick, 250);
     } else {
       startBtn.textContent = "Start";
       clearInterval(timerId);
+      updateRemaining();
+      render();
     }
   });
 
